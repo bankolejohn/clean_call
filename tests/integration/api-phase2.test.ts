@@ -12,7 +12,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
-
+import { adminGetUserResult } from "../helpers/auth-mocks";
 // ---------------------------------------------------------------------------
 // Module mocks (hoisted by vitest)
 // ---------------------------------------------------------------------------
@@ -121,7 +121,7 @@ vi.mock("@/lib/supabase/service", () => ({
 // ---------------------------------------------------------------------------
 
 function authed() {
-  mockGetUser.mockResolvedValue({ data: { user: { id: "admin-id" } } });
+  mockGetUser.mockResolvedValue(adminGetUserResult());
 }
 
 function unauthed() {

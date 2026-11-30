@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { guardApi } from "@/lib/auth/guard";
 import { createServiceClient } from "@/lib/supabase/service";
 import { requestStatusChangeSchema } from "@/lib/validators/request-status";
 import {
@@ -42,15 +42,8 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
-  const supabase = await createClient();
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const guard = await guardApi("ADMIN");
+  if (!guard.ok) return guard.response;
 
   let body: unknown;
   try {

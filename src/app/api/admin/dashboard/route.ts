@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { guardApi } from "@/lib/auth/guard";
 import { computeStats } from "@/lib/utils/stats";
 import type { Customer, Collector, ActivityLogEntry } from "@/types";
 
@@ -21,16 +22,10 @@ const REQUEST_EVENT_TYPES = [
 const MAX_ROWS = 10000;
 
 export async function GET() {
+  const guard = await guardApi("ADMIN");
+  if (!guard.ok) return guard.response;
+
   const supabase = await createClient();
-
-  // Validate authenticated session
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
 
   // Fetch all customers (only the columns the stats helper needs)
   const { data: customers, error: customersError } = await supabase

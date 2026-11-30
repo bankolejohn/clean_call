@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { guardApi } from "@/lib/auth/guard";
 import { locationBreakdown } from "@/lib/utils/stats";
 import type { Customer, Collector } from "@/types";
 
@@ -8,16 +9,10 @@ import type { Customer, Collector } from "@/types";
 const MAX_ROWS = 10000;
 
 export async function GET() {
+  const guard = await guardApi("ADMIN");
+  if (!guard.ok) return guard.response;
+
   const supabase = await createClient();
-
-  // Validate authenticated session
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
 
   // Fetch customer LGAs
   const { data: customers, error: customersError } = await supabase
