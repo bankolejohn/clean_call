@@ -14,6 +14,7 @@
  */
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Role } from "@/types";
 
 /**
  * The set of recognized activity event types. `action_type` is stored as plain
@@ -37,7 +38,25 @@ export type ActivityActionType =
   | "request_en_route"
   | "request_completed"
   | "request_cancelled"
-  | "request_disputed";
+  | "request_disputed"
+  // Phase 4 (new)
+  | "customer_account_activated"
+  | "waste_manager_account_activated"
+  | "claim_rejected"
+  | "claim_code_issued"
+  | "customer_login"
+  | "waste_manager_login"
+  | "profile_updated"
+  | "request_created_by_customer"
+  | "request_cancelled_by_customer"
+  | "request_accepted_by_waste_manager"
+  | "request_declined_by_waste_manager";
+
+/** Authenticated actor attributed to an activity entry (Requirement 22.2). */
+export interface ActivityActor {
+  actorUserId: string;
+  actorRole: Role;
+}
 
 /**
  * Records a single activity entry. Best-effort only: logging must NEVER fail the
@@ -51,19 +70,31 @@ export type ActivityActionType =
  * @param actionType - the recognized activity event type
  * @param description - human-readable summary of what happened
  * @param metadata - optional structured context (entity ids, new status, etc.)
+ * @param actor - optional authenticated actor. The `actor_user_id` and
+ *   `actor_role` columns are written ONLY when provided, so calls without it
+ *   produce the same insert payload as before and work before migration 004.
+ *   Never put passwords, tokens, claim codes, or tracking tokens in
+ *   `description` or `metadata`.
  */
 export async function recordActivity(
   client: SupabaseClient,
   actionType: ActivityActionType,
   description: string,
-  metadata: Record<string, unknown> = {}
+  metadata: Record<string, unknown> = {},
+  actor?: ActivityActor
 ): Promise<void> {
   try {
-    const { error } = await client.from("activity_log").insert({
+    const row: Record<string, unknown> = {
       action_type: actionType,
       description,
       metadata,
-    });
+    };
+    if (actor) {
+      row.actor_user_id = actor.actorUserId;
+      row.actor_role = actor.actorRole;
+    }
+
+    const { error } = await client.from("activity_log").insert(row);
 
     // Supabase returns { error } rather than throwing — handle it without rethrowing.
     if (error) {

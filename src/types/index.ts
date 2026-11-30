@@ -17,6 +17,10 @@ import type { WasteType } from '@/lib/constants/waste-types';
 import type { RequestStatus } from '@/lib/constants/request-status';
 export type { WasteType, RequestStatus };
 
+// Phase 4 derived types from constants (re-exported so they cannot drift)
+import type { Role, NotificationType } from '@/lib/constants/auth';
+export type { Role, NotificationType };
+
 // Re-export derived types from constants for convenience
 export type EkitiLGA = (typeof EKITI_LGAS)[number];
 export type CustomerCategory = (typeof CUSTOMER_CATEGORIES)[number];
@@ -204,6 +208,123 @@ export interface PublicRequestView {
   preferred_pickup_time: string;
   created_at: string;
   reviewed_at: string | null;
+  assigned_at: string | null;
+  accepted_at: string | null;
+  en_route_at: string | null;
+  completed_at: string | null;
+  cancelled_at: string | null;
+}
+
+// ---------------------------------------------------------------------------
+// Phase 4 — Authentication and self-service types
+// ---------------------------------------------------------------------------
+
+/** Server-derived session identity. Never built from browser-supplied values. */
+export interface SessionContext {
+  userId: string; // auth.users.id
+  role: Role | null; // null = no determinable role
+  customerId: string | null; // set only when role === 'CUSTOMER'
+  collectorId: string | null; // set only when role === 'WASTE_MANAGER'
+  collectorStatus: ProviderStatus | null; // set only when role === 'WASTE_MANAGER'
+}
+
+/** Whether a legacy registration record has an activated account. */
+export type AccountState = 'REGISTERED_WITHOUT_ACCOUNT' | 'ACCOUNT_ACTIVATED';
+
+export interface AccountLink {
+  id: string;
+  auth_user_id: string;
+  role: 'CUSTOMER' | 'WASTE_MANAGER';
+  customer_id: string | null;
+  collector_id: string | null;
+  created_at: string;
+}
+
+export interface ClaimCode {
+  id: string;
+  record_kind: 'CUSTOMER' | 'COLLECTOR';
+  customer_id: string | null;
+  collector_id: string | null;
+  expires_at: string;
+  used_at: string | null;
+  created_at: string;
+}
+
+export interface CollectionRequestResponse {
+  id: string;
+  request_id: string;
+  collector_id: string;
+  decision: 'DECLINED';
+  created_at: string;
+}
+
+export interface Notification {
+  id: string;
+  recipient_user_id: string;
+  type: NotificationType;
+  title: string;
+  message: string;
+  request_id: string | null;
+  read_at: string | null;
+  created_at: string;
+}
+
+/**
+ * Safe projection of an Eligible_Request shown to a Waste_Manager before
+ * acceptance. Excludes internal_notes, tracking_token, and customer identifiers
+ * (name, phone, email, customer_id, exact address).
+ */
+export interface EligibleRequestView {
+  id: string;
+  request_number: string;
+  lga: string;
+  waste_type: WasteType;
+  estimated_quantity: string;
+  bin_bag_count: number | null;
+  preferred_pickup_date: string;
+  preferred_pickup_time: string;
+  additional_notes: string | null;
+  status: RequestStatus;
+  created_at: string;
+}
+
+/** A Customer_User's view of their own request. Excludes internal_notes and tracking_token. */
+export interface CustomerRequestView {
+  id: string;
+  request_number: string;
+  pickup_address: string;
+  lga: string;
+  waste_type: WasteType;
+  estimated_quantity: string;
+  bin_bag_count: number | null;
+  preferred_pickup_date: string;
+  preferred_pickup_time: string;
+  additional_notes: string | null;
+  status: RequestStatus;
+  created_at: string;
+  reviewed_at: string | null;
+  assigned_at: string | null;
+  accepted_at: string | null;
+  en_route_at: string | null;
+  completed_at: string | null;
+  cancelled_at: string | null;
+}
+
+/** A Waste_Manager's view of a job assigned to them. Excludes internal_notes and tracking_token. */
+export interface WasteManagerJobView {
+  id: string;
+  request_number: string;
+  full_name: string;
+  phone: string;
+  pickup_address: string;
+  lga: string;
+  waste_type: WasteType;
+  estimated_quantity: string;
+  bin_bag_count: number | null;
+  preferred_pickup_date: string;
+  preferred_pickup_time: string;
+  additional_notes: string | null;
+  status: RequestStatus;
   assigned_at: string | null;
   accepted_at: string | null;
   en_route_at: string | null;
