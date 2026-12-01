@@ -3,6 +3,7 @@ import { guardApi } from "@/lib/auth/guard";
 import { createServiceClient } from "@/lib/supabase/service";
 import { assignRequestSchema } from "@/lib/validators/request-status";
 import { recordActivity } from "@/lib/utils/activity-log";
+import { notifyCollector } from "@/lib/notifications/create-notification";
 import type { CollectionRequest } from "@/types";
 
 /**
@@ -103,6 +104,9 @@ export async function POST(
       collector_id,
     }
   );
+
+  // Best-effort in-app notification to the assigned Waste Manager.
+  await notifyCollector(service, collector_id, "admin_assigned", updated.request_number, id);
 
   return NextResponse.json(updated);
 }

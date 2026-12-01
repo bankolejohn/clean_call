@@ -8,6 +8,7 @@ import {
 } from "@/lib/utils/request-status";
 import { recordActivity, type ActivityActionType } from "@/lib/utils/activity-log";
 import type { RequestStatus } from "@/lib/constants/request-status";
+import { notifyCollector, notifyCustomer } from "@/lib/notifications/create-notification";
 import type { CollectionRequest } from "@/types";
 
 /** Maps a target status to its specific activity action type. */
@@ -162,5 +163,25 @@ export async function PATCH(
     { request_id: id, request_number: requestNumber, from, to }
   );
 
-  return NextResponse.json(data as CollectionRequest);
+  // Best-effort in-app notifications after the write; the response is unchanged.
+  const updatedRow = data as CollectionRequest;
+  if (updatedRow.collector_id) {
+    await notifyCollector(
+      service,
+      updatedRow.collector_id,
+      to === "CANCELLED" ? "admin_cancelled" : "admin_updated",
+      requestNumber,
+      id,
+      to
+    );
+  }
+  if (updatedRow.customer_id) {
+    const customerEvent =
+      to === "CANCELLED" ? "cancelled" : to === "COMPLETED" ? "completed" : to === "DISPUTED" ? "disputed" : null;
+    if (customerEvent) {
+      await notifyCustomer(service, updatedRow.customer_id, customerEvent, requestNumber, id);
+    }
+  }
+
+  return NextResponse.json(updatedRow);
 }

@@ -4,6 +4,7 @@ import { guardApi } from "@/lib/auth/guard";
 import { createServiceClient } from "@/lib/supabase/service";
 import { customerStatusSchema } from "@/lib/validators/status";
 import { recordActivity } from "@/lib/utils/activity-log";
+import { deriveAccountState, fetchLinkedIds } from "@/lib/utils/account-state";
 import type { Customer } from "@/types";
 
 /**
@@ -43,7 +44,19 @@ export async function GET(
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
-  return NextResponse.json(data as Customer);
+  // Additive: derive account_state (service client, boolean only).
+  const customer = data as Customer;
+  const linked = await fetchLinkedIds(
+    () => createServiceClient(),
+    "CUSTOMER",
+    [customer.id]
+  );
+  const hasLink = linked.has(customer.id);
+  return NextResponse.json({
+    ...customer,
+    has_account: hasLink,
+    account_state: deriveAccountState("CUSTOMER", hasLink, null),
+  });
 }
 
 /**

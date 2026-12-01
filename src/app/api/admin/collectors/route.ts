@@ -1,6 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { guardApi } from "@/lib/auth/guard";
+import { createServiceClient } from "@/lib/supabase/service";
+import {
+  deriveAccountState,
+  deriveCollectorAccountPhase,
+  fetchLinkedIds,
+} from "@/lib/utils/account-state";
 import type { Collector, PaginatedResponse } from "@/types";
 
 export async function GET(request: NextRequest) {
@@ -61,8 +67,25 @@ export async function GET(request: NextRequest) {
     );
   }
 
+  // Additive: derive account_state with ONE batched lookup (service client).
+  const rows = (data as Collector[]) || [];
+  const linked = await fetchLinkedIds(
+    () => createServiceClient(),
+    "COLLECTOR",
+    rows.map((r) => r.id)
+  );
+  const withState = rows.map((r) => {
+    const hasLink = linked.has(r.id);
+    return {
+      ...r,
+      has_account: hasLink,
+      account_state: deriveAccountState("COLLECTOR", hasLink, r.status),
+      account_phase: deriveCollectorAccountPhase(hasLink, r.status),
+    };
+  });
+
   const response: PaginatedResponse<Collector> = {
-    data: (data as Collector[]) || [],
+    data: withState,
     total: count || 0,
     page,
     pageSize,

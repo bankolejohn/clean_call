@@ -22,6 +22,13 @@ export const MESSAGES = {
     'If this email can be registered, we have sent a verification link. Please check your email.',
   RECOVERY_GENERIC:
     'If an account exists for this email, we have sent password recovery instructions.',
+  EMAIL_CHANGE_GENERIC:
+    'If this email can be used, we have sent a confirmation link to it. Your email changes after you confirm.',
+  AUTH_RATE_LIMITED: 'Too many attempts. Please try again later.',
+  // Profile updates. The phone message never reveals another record exists.
+  PROFILE_PHONE_UNAVAILABLE:
+    "We couldn't use that phone number. Please check it or try a different one.",
+  PROFILE_UPDATED: 'Your profile has been updated.',
   LOGIN_INVALID_CREDENTIALS: 'Invalid credentials. Please try again.',
   AUTH_SERVICE_UNAVAILABLE:
     'The authentication service is temporarily unavailable. Please try again later.',

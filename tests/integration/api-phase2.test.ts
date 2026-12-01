@@ -236,7 +236,7 @@ describe("Customer detail GET", () => {
     const res = await GET(reqWithParams(), ctx("c1"));
 
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual(row);
+    expect(await res.json()).toMatchObject(row);
   });
 
   it("returns 404 when the row is null", async () => {

@@ -314,8 +314,10 @@ export interface CustomerRequestView {
 export interface WasteManagerJobView {
   id: string;
   request_number: string;
-  full_name: string;
-  phone: string;
+  /** null unless the status is ACCEPTED, EN_ROUTE or COMPLETED (Requirement 16.4). */
+  full_name: string | null;
+  /** null unless the status is ACCEPTED, EN_ROUTE or COMPLETED (Requirement 16.4). */
+  phone: string | null;
   pickup_address: string;
   lga: string;
   waste_type: WasteType;

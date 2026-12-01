@@ -5,6 +5,11 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { providerStatusSchema } from "@/lib/validators/status";
 import { mapLifecycleAction, type LifecycleAction } from "@/lib/utils/lifecycle";
 import { recordActivity, type ActivityActionType } from "@/lib/utils/activity-log";
+import {
+  deriveAccountState,
+  deriveCollectorAccountPhase,
+  fetchLinkedIds,
+} from "@/lib/utils/account-state";
 import type { Collector, ProviderStatus } from "@/types";
 
 const LIFECYCLE_ACTIONS: readonly LifecycleAction[] = [
@@ -54,7 +59,20 @@ export async function GET(
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
-  return NextResponse.json(data as Collector);
+  // Additive: derive account_state (service client, boolean only).
+  const collector = data as Collector;
+  const linked = await fetchLinkedIds(
+    () => createServiceClient(),
+    "COLLECTOR",
+    [collector.id]
+  );
+  const hasLink = linked.has(collector.id);
+  return NextResponse.json({
+    ...collector,
+    has_account: hasLink,
+    account_state: deriveAccountState("COLLECTOR", hasLink, collector.status),
+    account_phase: deriveCollectorAccountPhase(hasLink, collector.status),
+  });
 }
 
 /**
