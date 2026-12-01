@@ -73,6 +73,9 @@ export interface Customer extends CustomerRegistrationInput {
   created_at: string;
   status: CustomerStatus;
   updated_at: string;
+  /** Phase 4 additive Admin API fields; absent in older responses. */
+  has_account?: boolean;
+  account_state?: AccountState;
 }
 
 export interface Collector extends CollectorRegistrationInput {
@@ -80,6 +83,10 @@ export interface Collector extends CollectorRegistrationInput {
   created_at: string;
   status: ProviderStatus;
   updated_at: string;
+  /** Phase 4 additive Admin API fields; absent in older responses. */
+  has_account?: boolean;
+  account_state?: AccountState;
+  account_phase?: 'PENDING_APPROVAL' | 'VERIFIED_ACTIVE' | null;
 }
 
 export interface PaginatedResponse<T> {

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FooterSelfServiceLinks } from "@/components/landing/self-service-links";
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
@@ -22,6 +23,7 @@ export function Footer() {
             Admin
           </Link>
         </p>
+        <FooterSelfServiceLinks />
       </div>
     </footer>
   );

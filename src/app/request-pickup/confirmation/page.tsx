@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
+import { BackToHomeLink } from "@/components/navigation/back-to-home-link";
 
 /**
  * Inner content that reads useSearchParams. Kept separate so the exported page
@@ -21,6 +22,7 @@ function ConfirmationInner() {
   if (!requestNumber || !token) {
     return (
       <main className="mx-auto max-w-lg px-4 py-12">
+        <BackToHomeLink />
         <div className="rounded-md border border-input bg-[#F8F9FA] p-6 text-center">
           <h1 className="text-2xl font-bold tracking-tight text-[#2E8B57]">
             Request submitted
@@ -43,6 +45,7 @@ function ConfirmationInner() {
 
   return (
     <main className="mx-auto max-w-lg px-4 py-12">
+      <BackToHomeLink />
       <div className="mb-8 text-center">
         <h1 className="text-2xl font-bold tracking-tight text-[#2E8B57] sm:text-3xl">
           Request submitted

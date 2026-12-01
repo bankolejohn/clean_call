@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { RegistrationTable, type ColumnDef } from "@/components/admin/registration-table";
 import { SearchFilterBar } from "@/components/admin/search-filter-bar";
 import { ExportButton } from "@/components/admin/export-button";
+import { AccountStateBadge } from "@/components/admin/account-state-badge";
 import type { Customer, PaginatedResponse } from "@/types";
 
 const columns: ColumnDef[] = [
@@ -30,6 +31,11 @@ const columns: ColumnDef[] = [
     key: "status",
     header: "Status",
     render: (value) => String(value || "—"),
+  },
+  {
+    key: "account_state",
+    header: "Account",
+    render: (value) => <AccountStateBadge accountState={value} />,
   },
   { key: "disposal_method", header: "Disposal Method" },
   { key: "collection_frequency", header: "Frequency" },

@@ -5,12 +5,20 @@ import { createClient } from "@/lib/supabase/server";
 import { displayField } from "@/lib/utils/display";
 import { displayEntity } from "@/lib/utils/terminology";
 import { StatusControl } from "@/components/admin/status-control";
+import { IssueClaimCode } from "@/components/admin/issue-claim-code";
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { createServiceClient } from "@/lib/supabase/service";
+import {
+  deriveAccountState,
+  deriveCollectorAccountPhase,
+  fetchLinkedIds,
+} from "@/lib/utils/account-state";
+import { accountStateLabel } from "@/components/admin/account-state-badge";
 import type { Collector } from "@/types";
 
 /**
@@ -43,6 +51,14 @@ export default async function WasteManagerDetailPage({
   }
 
   const collector = data as Collector;
+  const linked = await fetchLinkedIds(
+    () => createServiceClient(),
+    "COLLECTOR",
+    [collector.id]
+  );
+  const hasLink = linked.has(collector.id);
+  const accountState = deriveAccountState("COLLECTOR", hasLink);
+  const accountPhase = deriveCollectorAccountPhase(hasLink, collector.status);
   const managerLabel = displayEntity("collector");
 
   // Format created_at defensively so a malformed/absent value never throws.
@@ -132,7 +148,16 @@ export default async function WasteManagerDetailPage({
           <CardContent className="space-y-4">
             <dl className="grid grid-cols-1 gap-y-4">
               <Field label="Provider Status" value={collector.status} />
+              <Field
+                label="Account"
+                value={accountStateLabel(accountState, accountPhase)}
+              />
             </dl>
+            <IssueClaimCode
+              entity="collector"
+              id={collector.id}
+              hasAccount={hasLink}
+            />
             <StatusControl
               entity="collector"
               id={collector.id}

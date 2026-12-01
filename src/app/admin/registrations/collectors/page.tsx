@@ -10,6 +10,7 @@ import {
   RegistrationTable,
   type ColumnDef,
 } from "@/components/admin/registration-table";
+import { AccountStateBadge } from "@/components/admin/account-state-badge";
 import type { Collector, PaginatedResponse } from "@/types";
 
 const COLLECTOR_COLUMNS: ColumnDef[] = [
@@ -38,6 +39,13 @@ const COLLECTOR_COLUMNS: ColumnDef[] = [
     key: "status",
     header: "Status",
     render: (value) => String(value || "—"),
+  },
+  {
+    key: "account_state",
+    header: "Account",
+    render: (value, row) => (
+      <AccountStateBadge accountState={value} accountPhase={row.account_phase} />
+    ),
   },
   {
     key: "wants_more_customers",

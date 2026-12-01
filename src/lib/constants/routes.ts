@@ -20,3 +20,21 @@ export const PUBLIC_AUTH_PAGES: readonly string[] = [
   CUSTOMER_LOGIN_ROUTE,
   WASTE_MANAGER_LOGIN_ROUTE,
 ];
+
+/** Customer portal routes (Phase 4 portal shell). */
+export const CUSTOMER_ROUTES = {
+  dashboard: '/customer/dashboard',
+  requestPickup: '/customer/request-pickup',
+  requests: '/customer/requests',
+  notifications: '/customer/notifications',
+  profile: '/customer/profile',
+} as const;
+
+/** Waste Manager portal routes (Phase 4 portal shell). */
+export const WASTE_MANAGER_ROUTES = {
+  dashboard: '/waste-manager/dashboard',
+  available: '/waste-manager/available',
+  jobs: '/waste-manager/jobs',
+  notifications: '/waste-manager/notifications',
+  profile: '/waste-manager/profile',
+} as const;
