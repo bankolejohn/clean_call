@@ -12,7 +12,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
-
+import { adminGetUserResult } from "../helpers/auth-mocks";
 // ---------------------------------------------------------------------------
 // Module mocks (hoisted by vitest)
 // ---------------------------------------------------------------------------
@@ -121,7 +121,7 @@ vi.mock("@/lib/supabase/service", () => ({
 // ---------------------------------------------------------------------------
 
 function authed() {
-  mockGetUser.mockResolvedValue({ data: { user: { id: "admin-id" } } });
+  mockGetUser.mockResolvedValue(adminGetUserResult());
 }
 
 function unauthed() {
@@ -236,7 +236,7 @@ describe("Customer detail GET", () => {
     const res = await GET(reqWithParams(), ctx("c1"));
 
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual(row);
+    expect(await res.json()).toMatchObject(row);
   });
 
   it("returns 404 when the row is null", async () => {

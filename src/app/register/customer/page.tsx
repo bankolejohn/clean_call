@@ -1,3 +1,4 @@
+import { BackToHomeLink } from "@/components/navigation/back-to-home-link";
 import { CustomerForm } from "@/components/forms/customer-form";
 
 export const metadata = {
@@ -9,6 +10,7 @@ export const metadata = {
 export default function CustomerRegistrationPage() {
   return (
     <main className="mx-auto max-w-lg px-4 py-12">
+      <BackToHomeLink />
       <div className="mb-8 text-center">
         <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
           Customer Registration

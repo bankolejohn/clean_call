@@ -20,6 +20,51 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Phase 4: Authentication and Self-Service
+
+Phase 4 adds account sign-in, self-service registration, and role-based areas for customers and waste managers. Full details, including the release order, are in [docs/phase-4-auth-self-service.md](docs/phase-4-auth-self-service.md).
+
+### Routes
+
+| Route | Purpose |
+| --- | --- |
+| `/login` | Sign in |
+| `/register/account` | Create an account |
+| `/claim` | Claim an existing registration |
+| `/customer/*` | Customer area |
+| `/waste-manager/*` | Waste manager area |
+
+### Environment variables
+
+Set these in `.env.local` (never commit real values).
+
+| Variable | Required | Description |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Yes | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Yes | Supabase anon (public) key |
+| `SUPABASE_SERVICE_ROLE_KEY` | Yes | Supabase service role key. Server-side only. |
+| `SELF_SERVICE_ENABLED` | No | Defaults to off. Only the exact value `true` enables self-service. |
+| `NEXT_PUBLIC_SITE_URL` | No | Public site URL, used when building absolute links |
+
+### Local RLS tests
+
+Row-level security policies are tested against a throwaway local Postgres. Use it for local testing only, never against production. See [tests/rls/README.md](tests/rls/README.md).
+
+```bash
+bash tests/rls/harness.sh up
+RLS_TEST_DATABASE_URL=postgresql://postgres:rls_test_only@127.0.0.1:54329/cleancall_rls_test npx vitest run tests/rls
+bash tests/rls/harness.sh down
+```
+
+### Operator scripts
+
+```bash
+node --experimental-strip-types scripts/set-admin-role.ts
+node --experimental-strip-types scripts/break-glass-admin-access.ts
+```
+
+`set-admin-role.ts` grants the admin role claim. `break-glass-admin-access.ts` recovers access for a locked-out admin. See the Phase 4 doc for arguments and usage.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

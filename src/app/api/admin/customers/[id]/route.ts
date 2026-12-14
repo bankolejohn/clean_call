@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { guardApi } from "@/lib/auth/guard";
 import { createServiceClient } from "@/lib/supabase/service";
 import { customerStatusSchema } from "@/lib/validators/status";
 import { recordActivity } from "@/lib/utils/activity-log";
+import { deriveAccountState, fetchLinkedIds } from "@/lib/utils/account-state";
 import type { Customer } from "@/types";
 
 /**
@@ -19,16 +21,11 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
+  // Require a verified ADMIN session (401 unauthenticated, 403 wrong role)
+  const guard = await guardApi("ADMIN");
+  if (!guard.ok) return guard.response;
+
   const supabase = await createClient();
-
-  // Validate authenticated session
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
 
   const { data, error } = await supabase
     .from("customers")
@@ -47,7 +44,19 @@ export async function GET(
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
-  return NextResponse.json(data as Customer);
+  // Additive: derive account_state (service client, boolean only).
+  const customer = data as Customer;
+  const linked = await fetchLinkedIds(
+    () => createServiceClient(),
+    "CUSTOMER",
+    [customer.id]
+  );
+  const hasLink = linked.has(customer.id);
+  return NextResponse.json({
+    ...customer,
+    has_account: hasLink,
+    account_state: deriveAccountState("CUSTOMER", hasLink, null),
+  });
 }
 
 /**
@@ -66,16 +75,11 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
+  // Require a verified ADMIN session (401 unauthenticated, 403 wrong role)
+  const guard = await guardApi("ADMIN");
+  if (!guard.ok) return guard.response;
+
   const supabase = await createClient();
-
-  // Validate authenticated session
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
 
   // Parse and validate the request body — no mutation happens until this passes.
   let body: unknown;

@@ -35,3 +35,16 @@ export type { WasteType } from './waste-types';
 
 export { REQUEST_STATUSES } from './request-status';
 export type { RequestStatus } from './request-status';
+
+export {
+  ROLES,
+  CLAIM_CODE_TTL_HOURS,
+  NOTIFICATION_FANOUT_CAP,
+  SELF_SERVICE_SWITCH_ENV_VAR,
+  SELF_SERVICE_SWITCH_DEFAULT,
+  NOTIFICATION_TYPES,
+} from './auth';
+export type { Role, NotificationType } from './auth';
+
+export { MESSAGES } from './messages';
+export type { MessageKey } from './messages';

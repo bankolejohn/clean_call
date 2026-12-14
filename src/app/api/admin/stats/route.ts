@@ -1,19 +1,14 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { guardApi } from "@/lib/auth/guard";
 import { EKITI_LGAS } from "@/lib/constants/lgas";
 import type { DashboardStats, RecentRegistration, LGABreakdownItem, EkitiLGA } from "@/types";
 
 export async function GET() {
+  const guard = await guardApi("ADMIN");
+  if (!guard.ok) return guard.response;
+
   const supabase = await createClient();
-
-  // Validate authenticated session
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
 
   // Get customer count
   const { count: customerCount, error: customerCountError } = await supabase

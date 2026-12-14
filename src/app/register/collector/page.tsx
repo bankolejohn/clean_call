@@ -1,3 +1,4 @@
+import { BackToHomeLink } from "@/components/navigation/back-to-home-link";
 import { CollectorForm } from "@/components/forms/collector-form";
 
 export const metadata = {
@@ -9,6 +10,7 @@ export default function CollectorRegistrationPage() {
   return (
     <main className="min-h-screen bg-background py-12 px-4 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-2xl">
+        <BackToHomeLink />
         <div className="mb-8 text-center">
           <h1 className="text-3xl font-bold tracking-tight">Collector Registration</h1>
           <p className="mt-2 text-muted-foreground">

@@ -2,6 +2,7 @@
 
 import { createServiceClient } from "@/lib/supabase/service";
 import { recordActivity } from "@/lib/utils/activity-log";
+import { notifyCollector, notifyCustomer } from "@/lib/notifications/create-notification";
 import {
   isCancellable,
   CANCELLABLE_STATUSES,
@@ -37,7 +38,7 @@ export async function cancelCollectionRequest(
   // token matches nothing.
   const { data: row } = await service
     .from("collection_requests")
-    .select("id, request_number, status")
+    .select("id, request_number, status, customer_id, collector_id")
     .eq("tracking_token", token)
     .maybeSingle();
 
@@ -90,6 +91,18 @@ export async function cancelCollectionRequest(
       from: row.status,
     }
   );
+
+  // Best-effort in-app notifications (never alter the guest-visible result):
+  // the assigned Waste Manager, and the owning Customer when the request is
+  // linked to one. Guest requests without either produce nothing.
+  const assignedCollectorId = (row as { collector_id?: string | null }).collector_id ?? null;
+  const ownerCustomerId = (row as { customer_id?: string | null }).customer_id ?? null;
+  if (assignedCollectorId) {
+    await notifyCollector(service, assignedCollectorId, "customer_cancelled", row.request_number, row.id);
+  }
+  if (ownerCustomerId) {
+    await notifyCustomer(service, ownerCustomerId, "cancelled", row.request_number, row.id);
+  }
 
   return { success: true, request_number: row.request_number };
 }

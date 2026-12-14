@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { guardApi } from "@/lib/auth/guard";
 import { createServiceClient } from "@/lib/supabase/service";
 import { isCollectorWasteTypeCompatible } from "@/lib/utils/waste-type-match";
 import type { CandidateCollector } from "@/types";
@@ -20,15 +21,9 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
+  const guard = await guardApi("ADMIN");
+  if (!guard.ok) return guard.response;
   const supabase = await createClient();
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
 
   // Load the request's lga + waste_type.
   const { data: requestRow, error: requestError } = await supabase

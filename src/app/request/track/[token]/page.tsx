@@ -5,6 +5,7 @@ import { toPublicView } from '@/lib/utils/public-view';
 import { isCancellable } from '@/lib/utils/request-status';
 import { StatusTimeline, type TimelineStep } from '@/components/request/status-timeline';
 import { CancelRequestButton } from '@/components/request/cancel-request-button';
+import { BackToHomeLink } from '@/components/navigation/back-to-home-link';
 import type { CollectionRequest, PublicRequestView, RequestStatus } from '@/types';
 
 // The token lookup must never be statically cached — each request resolves live.
@@ -129,6 +130,7 @@ export default async function TrackPage({ params }: TrackPageProps) {
 
   return (
     <main className="mx-auto max-w-lg px-4 py-12">
+      <BackToHomeLink />
       <header className="mb-8">
         <p className="text-sm text-muted-foreground">Tracking request</p>
         <h1 className="mt-1 text-2xl font-semibold text-foreground">{view.request_number}</h1>

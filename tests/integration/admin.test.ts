@@ -6,7 +6,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
-
+import { adminGetUserResult } from "../helpers/auth-mocks";
 // Mock next/headers
 vi.mock("next/headers", () => ({
   cookies: vi.fn(() =>
@@ -330,14 +330,14 @@ describe("Dashboard Stats Endpoint", () => {
   });
 
   it("should return correct structure when authenticated", async () => {
-    mockGetUser.mockResolvedValue({ data: { user: { id: "admin-id" } } });
+    mockGetUser.mockResolvedValue(adminGetUserResult());
 
     // We need to re-mock the supabase from to support multiple chained calls
     const { createClient } = await import("@/lib/supabase/server");
     (createClient as ReturnType<typeof vi.fn>).mockResolvedValue({
       auth: {
         getUser: () =>
-          Promise.resolve({ data: { user: { id: "admin-id" } } }),
+          Promise.resolve(adminGetUserResult()),
       },
       from: (table: string) => {
         if (table === "customers") {
@@ -455,7 +455,7 @@ describe("CSV Export", () => {
     (createClient as ReturnType<typeof vi.fn>).mockResolvedValue({
       auth: {
         getUser: () =>
-          Promise.resolve({ data: { user: { id: "admin-id" } } }),
+          Promise.resolve(adminGetUserResult()),
       },
       from: (table: string) => {
         if (table === "customers") {
@@ -540,7 +540,7 @@ describe("CSV Export", () => {
     (createClient as ReturnType<typeof vi.fn>).mockResolvedValue({
       auth: {
         getUser: () =>
-          Promise.resolve({ data: { user: { id: "admin-id" } } }),
+          Promise.resolve(adminGetUserResult()),
       },
       from: (table: string) => {
         if (table === "customers") {

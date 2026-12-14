@@ -1,0 +1,20 @@
+# Throwaway Postgres 17 for the Phase 4 RLS / migration-rehearsal tests.
+# Bound to loopback on a non-default port, data lives in tmpfs (gone on stop).
+# NOT Supabase: see tests/rls/README.md for the stub's known differences.
+name: cleancall-rls
+services:
+  db:
+    image: postgres:17
+    container_name: cleancall-rls-pg
+    labels:
+      cleancall.rls-harness: "true"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: rls_test_only
+      POSTGRES_DB: cleancall_rls_test
+    ports:
+      - "127.0.0.1:54329:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    volumes:
+      - ./init:/docker-entrypoint-initdb.d:ro

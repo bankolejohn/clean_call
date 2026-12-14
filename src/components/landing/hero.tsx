@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { HeroSignInHint } from "@/components/landing/self-service-links";
 
 export function Hero() {
   return (
@@ -39,6 +40,7 @@ export function Hero() {
             <Link href="/request-pickup">Request a Pickup</Link>
           </Button>
         </div>
+        <HeroSignInHint />
       </div>
     </section>
   );

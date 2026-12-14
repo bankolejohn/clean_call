@@ -1,9 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { guardApi } from "@/lib/auth/guard";
 import { createServiceClient } from "@/lib/supabase/service";
 import { providerStatusSchema } from "@/lib/validators/status";
 import { mapLifecycleAction, type LifecycleAction } from "@/lib/utils/lifecycle";
 import { recordActivity, type ActivityActionType } from "@/lib/utils/activity-log";
+import {
+  deriveAccountState,
+  deriveCollectorAccountPhase,
+  fetchLinkedIds,
+} from "@/lib/utils/account-state";
 import type { Collector, ProviderStatus } from "@/types";
 
 const LIFECYCLE_ACTIONS: readonly LifecycleAction[] = [
@@ -30,15 +36,11 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
+  // Require a verified ADMIN session (401 unauthenticated, 403 wrong role)
+  const guard = await guardApi("ADMIN");
+  if (!guard.ok) return guard.response;
+
   const supabase = await createClient();
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
 
   const { data, error } = await supabase
     .from("collectors")
@@ -57,7 +59,20 @@ export async function GET(
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
-  return NextResponse.json(data as Collector);
+  // Additive: derive account_state (service client, boolean only).
+  const collector = data as Collector;
+  const linked = await fetchLinkedIds(
+    () => createServiceClient(),
+    "COLLECTOR",
+    [collector.id]
+  );
+  const hasLink = linked.has(collector.id);
+  return NextResponse.json({
+    ...collector,
+    has_account: hasLink,
+    account_state: deriveAccountState("COLLECTOR", hasLink, collector.status),
+    account_phase: deriveCollectorAccountPhase(hasLink, collector.status),
+  });
 }
 
 /**
@@ -73,15 +88,11 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
+  // Require a verified ADMIN session (401 unauthenticated, 403 wrong role)
+  const guard = await guardApi("ADMIN");
+  if (!guard.ok) return guard.response;
+
   const supabase = await createClient();
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
 
   let body: unknown;
   try {
